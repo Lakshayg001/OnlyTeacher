@@ -168,9 +168,13 @@ export function AreaChart({
 export function Donut({
  data,
  size = 180,
+ unit = 'Students',
+ centerValue,
 }: {
  data: { label: string; value: number; color: string; flag?: string }[];
  size?: number;
+ unit?: string;
+ centerValue?: string | number;
 }) {
  const total = data.reduce((s, d) => s + d.value, 0);
  const R = 62;
@@ -182,33 +186,34 @@ export function Donut({
    <div className="relative shrink-0" style={{ width: size, height: size }}>
     <svg viewBox="0 0 160 160" className="h-full w-full -rotate-90">
      <circle cx="80" cy="80" r={R} fill="none" stroke="#EEF2F9" strokeWidth="22" />
-     {data.map((d) => {
-      const len = (d.value / total) * C;
-      const el = (
-       <circle
-        key={d.label}
-        cx="80"
-        cy="80"
-        r={R}
-        fill="none"
-        stroke={d.color}
-        strokeWidth="22"
-        strokeDasharray={`${len} ${C - len}`}
-        strokeDashoffset={-offset}
-        strokeLinecap="butt"
-       />
-      );
-      offset += len;
-      return el;
-     })}
+     {total > 0 &&
+      data.map((d) => {
+       const len = (d.value / total) * C;
+       const el = (
+        <circle
+         key={d.label}
+         cx="80"
+         cy="80"
+         r={R}
+         fill="none"
+         stroke={d.color}
+         strokeWidth="22"
+         strokeDasharray={`${len} ${C - len}`}
+         strokeDashoffset={-offset}
+         strokeLinecap="butt"
+        />
+       );
+       offset += len;
+       return el;
+      })}
     </svg>
     <div className="absolute inset-0 grid place-items-center">
-     <div className="text-center">
+     <div className="text-center px-1">
       <p className="font-display text-2xl font-extrabold leading-none text-navy-700">
-       {total.toLocaleString('en-US')}
+       {centerValue !== undefined ? centerValue : total.toLocaleString('en-US')}
       </p>
       <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-navy-400">
-       Students
+       {unit}
       </p>
      </div>
     </div>
@@ -222,7 +227,7 @@ export function Donut({
        {d.flag && <Flag code={d.flag} size={15} />} {d.label}
       </span>
       <span className="text-[13px] font-extrabold text-navy-800">
-       {Math.round((d.value / total) * 100)}%
+       {total > 0 ? Math.round((d.value / total) * 100) : 0}%
       </span>
      </li>
     ))}

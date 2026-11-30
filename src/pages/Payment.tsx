@@ -18,6 +18,7 @@ import {
   Sparkles,
   Smartphone,
   Globe,
+  Mail,
 } from 'lucide-react';
 import Logo from '@/components/layout/Logo';
 import { Button } from '@/components/ui/Primitives';
@@ -779,6 +780,7 @@ export default function Payment() {
       ];
 
   const isInitiatedWithOther = details.status === 'INITIATED' && details.gateway;
+  const isUsdOrder = (details.currency || '').toUpperCase() === 'USD' || details.gateway === 'PAYPAL';
 
   return (
     <div className="min-h-screen bg-navy-50/40 py-8 sm:py-12 px-4 sm:px-6">
@@ -909,152 +911,18 @@ export default function Payment() {
               </div>
 
               <div className="space-y-3">
-                {/* 1. UPI */}
-                <label
-                  onClick={() => handleSelectChannel('UPI')}
-                  className={cn(
-                    'flex items-center gap-4 rounded-2xl border p-4 cursor-pointer transition-all duration-200',
-                    selectedChannel === 'UPI'
-                      ? 'border-amber-500 bg-amber-50/40 ring-2 ring-amber-400/20 shadow-sm'
-                      : 'border-navy-100 bg-white hover:border-navy-200 hover:bg-navy-50/30',
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="paymentChannel"
-                    value="UPI"
-                    checked={selectedChannel === 'UPI'}
-                    onChange={() => handleSelectChannel('UPI')}
-                    className="h-4 w-4 text-amber-500 focus:ring-amber-400 border-navy-300"
-                  />
-
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-extrabold text-navy-800">
-                          UPI (Google Pay, PhonePe, Paytm, QR)
-                        </span>
-                        <span className="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-extrabold uppercase">
-                          Instant Pay
-                        </span>
-                      </div>
-                      <span className="rounded-full bg-navy-100 px-2 py-0.5 text-[10px] font-extrabold uppercase text-navy-600">
-                        INR (₹)
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-xs font-semibold text-navy-400">
-                      Google Pay, PhonePe, Paytm, BHIM or any UPI App via QR code. Zero transaction fee.
-                    </p>
-                  </div>
-
-                  <div className="shrink-0 flex items-center gap-1.5 text-navy-400">
-                    <Smartphone className="w-5 h-5 text-amber-600" />
-                  </div>
-                </label>
-
-                {/* 2. Credit & Debit Cards */}
-                <label
-                  onClick={() => handleSelectChannel('CARD')}
-                  className={cn(
-                    'flex items-center gap-4 rounded-2xl border p-4 cursor-pointer transition-all duration-200',
-                    selectedChannel === 'CARD'
-                      ? 'border-amber-500 bg-amber-50/40 ring-2 ring-amber-400/20 shadow-sm'
-                      : 'border-navy-100 bg-white hover:border-navy-200 hover:bg-navy-50/30',
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="paymentChannel"
-                    value="CARD"
-                    checked={selectedChannel === 'CARD'}
-                    onChange={() => handleSelectChannel('CARD')}
-                    className="h-4 w-4 text-amber-500 focus:ring-amber-400 border-navy-300"
-                  />
-
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-extrabold text-navy-800">
-                          Credit &amp; Debit Cards
-                        </span>
-                        <span className="rounded-full bg-navy-100 text-navy-700 px-2 py-0.5 text-[10px] font-extrabold uppercase">
-                          All Cards
-                        </span>
-                      </div>
-                      <span className="rounded-full bg-navy-100 px-2 py-0.5 text-[10px] font-extrabold uppercase text-navy-600">
-                        INR (₹)
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-xs font-semibold text-navy-400">
-                      Visa, MasterCard, RuPay, Maestro. Protected with 3D Secure OTP authentication.
-                    </p>
-                  </div>
-
-                  <div className="shrink-0 flex items-center gap-1.5 text-navy-400">
-                    <CreditCard className="w-5 h-5 text-navy-700" />
-                  </div>
-                </label>
-
-                {/* 3. Net Banking */}
-                <label
-                  onClick={() => handleSelectChannel('NETBANKING')}
-                  className={cn(
-                    'flex items-center gap-4 rounded-2xl border p-4 cursor-pointer transition-all duration-200',
-                    selectedChannel === 'NETBANKING'
-                      ? 'border-amber-500 bg-amber-50/40 ring-2 ring-amber-400/20 shadow-sm'
-                      : 'border-navy-100 bg-white hover:border-navy-200 hover:bg-navy-50/30',
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="paymentChannel"
-                    value="NETBANKING"
-                    checked={selectedChannel === 'NETBANKING'}
-                    onChange={() => handleSelectChannel('NETBANKING')}
-                    className="h-4 w-4 text-amber-500 focus:ring-amber-400 border-navy-300"
-                  />
-
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-extrabold text-navy-800">
-                          Net Banking
-                        </span>
-                        <span className="rounded-full bg-blue-100 text-blue-800 px-2 py-0.5 text-[10px] font-extrabold uppercase">
-                          50+ Banks
-                        </span>
-                      </div>
-                      <span className="rounded-full bg-navy-100 px-2 py-0.5 text-[10px] font-extrabold uppercase text-navy-600">
-                        INR (₹)
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-xs font-semibold text-navy-400">
-                      SBI, HDFC, ICICI, Axis, Kotak, PNB &amp; 50+ Indian banks direct internet banking.
-                    </p>
-                  </div>
-
-                  <div className="shrink-0 flex items-center gap-1.5 text-navy-400">
-                    <Building2 className="w-5 h-5 text-blue-600" />
-                  </div>
-                </label>
-
-                {/* 4. PayPal (If available or USD) */}
-                {(details.currency === 'USD' || availableGateways.some((g) => g.name.toUpperCase() === 'PAYPAL')) && (
+                {isUsdOrder ? (
+                  /* PayPal & International Cards ONLY for USD orders */
                   <label
                     onClick={() => handleSelectChannel('PAYPAL')}
-                    className={cn(
-                      'flex items-center gap-4 rounded-2xl border p-4 cursor-pointer transition-all duration-200',
-                      selectedChannel === 'PAYPAL'
-                        ? 'border-amber-500 bg-amber-50/40 ring-2 ring-amber-400/20 shadow-sm'
-                        : 'border-navy-100 bg-white hover:border-navy-200 hover:bg-navy-50/30',
-                    )}
+                    className="flex items-center gap-4 rounded-2xl border border-amber-500 bg-amber-50/40 ring-2 ring-amber-400/20 p-4 cursor-pointer transition-all duration-200 shadow-sm"
                   >
                     <input
                       type="radio"
                       name="paymentChannel"
                       value="PAYPAL"
-                      checked={selectedChannel === 'PAYPAL'}
-                      onChange={() => handleSelectChannel('PAYPAL')}
+                      checked={true}
+                      readOnly
                       className="h-4 w-4 text-amber-500 focus:ring-amber-400 border-navy-300"
                     />
 
@@ -1065,15 +933,15 @@ export default function Payment() {
                             PayPal &amp; International Cards
                           </span>
                           <span className="rounded-full bg-indigo-100 text-indigo-800 px-2 py-0.5 text-[10px] font-extrabold uppercase">
-                            Global
+                            Global Checkout
                           </span>
                         </div>
                         <span className="rounded-full bg-navy-100 px-2 py-0.5 text-[10px] font-extrabold uppercase text-navy-600">
                           USD ($)
                         </span>
                       </div>
-                      <p className="mt-0.5 text-xs font-semibold text-navy-400">
-                        PayPal Balance, International Debit/Credit Cards &amp; Multi-currency checkout.
+                      <p className="mt-0.5 text-xs font-semibold text-navy-500">
+                        Pay securely using PayPal Balance or any International Debit / Credit Card.
                       </p>
                     </div>
 
@@ -1081,6 +949,138 @@ export default function Payment() {
                       <Globe className="w-5 h-5 text-indigo-600" />
                     </div>
                   </label>
+                ) : (
+                  /* Cashfree channels ONLY for INR orders */
+                  <>
+                    {/* 1. UPI */}
+                    <label
+                      onClick={() => handleSelectChannel('UPI')}
+                      className={cn(
+                        'flex items-center gap-4 rounded-2xl border p-4 cursor-pointer transition-all duration-200',
+                        selectedChannel === 'UPI'
+                          ? 'border-amber-500 bg-amber-50/40 ring-2 ring-amber-400/20 shadow-sm'
+                          : 'border-navy-100 bg-white hover:border-navy-200 hover:bg-navy-50/30',
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentChannel"
+                        value="UPI"
+                        checked={selectedChannel === 'UPI'}
+                        onChange={() => handleSelectChannel('UPI')}
+                        className="h-4 w-4 text-amber-500 focus:ring-amber-400 border-navy-300"
+                      />
+
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-extrabold text-navy-800">
+                              UPI (Google Pay, PhonePe, Paytm, QR)
+                            </span>
+                            <span className="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-extrabold uppercase">
+                              Instant Pay
+                            </span>
+                          </div>
+                          <span className="rounded-full bg-navy-100 px-2 py-0.5 text-[10px] font-extrabold uppercase text-navy-600">
+                            INR (₹)
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs font-semibold text-navy-400">
+                          Google Pay, PhonePe, Paytm, BHIM or any UPI App via QR code. Zero transaction fee.
+                        </p>
+                      </div>
+
+                      <div className="shrink-0 flex items-center gap-1.5 text-navy-400">
+                        <Smartphone className="w-5 h-5 text-amber-600" />
+                      </div>
+                    </label>
+
+                    {/* 2. Credit & Debit Cards */}
+                    <label
+                      onClick={() => handleSelectChannel('CARD')}
+                      className={cn(
+                        'flex items-center gap-4 rounded-2xl border p-4 cursor-pointer transition-all duration-200',
+                        selectedChannel === 'CARD'
+                          ? 'border-amber-500 bg-amber-50/40 ring-2 ring-amber-400/20 shadow-sm'
+                          : 'border-navy-100 bg-white hover:border-navy-200 hover:bg-navy-50/30',
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentChannel"
+                        value="CARD"
+                        checked={selectedChannel === 'CARD'}
+                        onChange={() => handleSelectChannel('CARD')}
+                        className="h-4 w-4 text-amber-500 focus:ring-amber-400 border-navy-300"
+                      />
+
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-extrabold text-navy-800">
+                              Credit &amp; Debit Cards
+                            </span>
+                            <span className="rounded-full bg-navy-100 text-navy-700 px-2 py-0.5 text-[10px] font-extrabold uppercase">
+                              All Cards
+                            </span>
+                          </div>
+                          <span className="rounded-full bg-navy-100 px-2 py-0.5 text-[10px] font-extrabold uppercase text-navy-600">
+                            INR (₹)
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs font-semibold text-navy-400">
+                          Visa, MasterCard, RuPay, Maestro. Protected with 3D Secure OTP authentication.
+                        </p>
+                      </div>
+
+                      <div className="shrink-0 flex items-center gap-1.5 text-navy-400">
+                        <CreditCard className="w-5 h-5 text-navy-700" />
+                      </div>
+                    </label>
+
+                    {/* 3. Net Banking */}
+                    <label
+                      onClick={() => handleSelectChannel('NETBANKING')}
+                      className={cn(
+                        'flex items-center gap-4 rounded-2xl border p-4 cursor-pointer transition-all duration-200',
+                        selectedChannel === 'NETBANKING'
+                          ? 'border-amber-500 bg-amber-50/40 ring-2 ring-amber-400/20 shadow-sm'
+                          : 'border-navy-100 bg-white hover:border-navy-200 hover:bg-navy-50/30',
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentChannel"
+                        value="NETBANKING"
+                        checked={selectedChannel === 'NETBANKING'}
+                        onChange={() => handleSelectChannel('NETBANKING')}
+                        className="h-4 w-4 text-amber-500 focus:ring-amber-400 border-navy-300"
+                      />
+
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-extrabold text-navy-800">
+                              Net Banking
+                            </span>
+                            <span className="rounded-full bg-blue-100 text-blue-800 px-2 py-0.5 text-[10px] font-extrabold uppercase">
+                              50+ Banks
+                            </span>
+                          </div>
+                          <span className="rounded-full bg-navy-100 px-2 py-0.5 text-[10px] font-extrabold uppercase text-navy-600">
+                            INR (₹)
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs font-semibold text-navy-400">
+                          SBI, HDFC, ICICI, Axis, Kotak, PNB &amp; 50+ Indian banks direct internet banking.
+                        </p>
+                      </div>
+
+                      <div className="shrink-0 flex items-center gap-1.5 text-navy-400">
+                        <Building2 className="w-5 h-5 text-blue-600" />
+                      </div>
+                    </label>
+                  </>
                 )}
               </div>
 
@@ -1177,17 +1177,16 @@ export default function Payment() {
               </p>
               <div className="pt-1">
                 <a
-                  href={`https://wa.me/919977323370?text=Hi%2C%20I%20am%20making%20payment%20for%20Student%20ID%20${encodeURIComponent(studentId)}%20and%20need%20assistance.`}
-                  target="_blank"
-                  rel="noreferrer"
+                  href={`mailto:support@theonlyteacher.com?subject=Payment%20Assistance%20for%20Student%20ID%20${encodeURIComponent(studentId)}`}
                   className="block"
                 >
                   <Button
                     variant="outline"
                     size="sm"
-                    className="w-full justify-center border-emerald-300 text-emerald-700 hover:bg-emerald-50 font-bold"
+                    className="w-full justify-center border-navy-200 text-navy-800 hover:bg-navy-50 font-bold gap-2"
+                    icon={<Mail className="w-4 h-4 text-amber-500" />}
                   >
-                    Chat on WhatsApp (+91 99773 23370)
+                    support@theonlyteacher.com
                   </Button>
                 </a>
               </div>

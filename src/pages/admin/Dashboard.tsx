@@ -57,6 +57,12 @@ function getGatewayCategory(p: PaymentRecord): 'Cashfree' | 'PayPal' | 'Bank Wir
   return 'Other';
 }
 
+function formatByCurrency(byCurrency: Record<string, number>, fallbackCurrency: string): string {
+  const entries = Object.entries(byCurrency).filter(([, amt]) => amt > 0);
+  if (entries.length === 0) return formatMoney(0, fallbackCurrency);
+  return entries.map(([curr, amt]) => formatMoney(amt, curr)).join(' · ');
+}
+
 export default function Dashboard() {
   const [isLoading, setIsLoading] = useState(true);
   const [bookingTrend, setBookingTrend] = useState<any[]>([]);
@@ -199,17 +205,19 @@ export default function Dashboard() {
         success: 0,
         inrCollectedMinor: 0,
         usdCollectedMinor: 0,
+        byCurrency: {} as Record<string, number>,
       },
       paypal: {
         id: 'paypal',
         title: 'PayPal',
         channels: 'PayPal Balance & Global Cards',
-        badge: 'International (USD)',
+        badge: 'International',
         color: '#0079C1',
         total: 0,
         success: 0,
         inrCollectedMinor: 0,
         usdCollectedMinor: 0,
+        byCurrency: {} as Record<string, number>,
       },
       manual: {
         id: 'manual',
@@ -221,6 +229,7 @@ export default function Dashboard() {
         success: 0,
         inrCollectedMinor: 0,
         usdCollectedMinor: 0,
+        byCurrency: {} as Record<string, number>,
       },
       other: {
         id: 'other',
@@ -232,6 +241,7 @@ export default function Dashboard() {
         success: 0,
         inrCollectedMinor: 0,
         usdCollectedMinor: 0,
+        byCurrency: {} as Record<string, number>,
       },
     };
 
@@ -249,9 +259,13 @@ export default function Dashboard() {
         target.success += 1;
         const amt = p.amount || 0;
         const curr = (p.currency || 'INR').toUpperCase();
+        target.byCurrency[curr] = (target.byCurrency[curr] || 0) + amt;
         if (curr === 'USD') {
           target.usdCollectedMinor += amt;
+        } else if (curr === 'INR') {
+          target.inrCollectedMinor += amt;
         } else {
+          // Approximate non-USD/non-INR currencies into INR-equivalent scale for chart slicing only
           target.inrCollectedMinor += amt;
         }
       }
@@ -355,7 +369,7 @@ export default function Dashboard() {
             </span>
           </div>
           <p className="mt-3 font-display text-2xl font-extrabold text-emerald-900">
-            {formatMoney(gatewayStats.cashfree.inrCollectedMinor, 'INR')}
+            {formatByCurrency(gatewayStats.cashfree.byCurrency, 'INR')}
           </p>
           <div className="mt-2 flex items-center justify-between text-[11px] font-bold text-emerald-800">
             <span>{gatewayStats.cashfree.success} Successful</span>
@@ -366,13 +380,13 @@ export default function Dashboard() {
         {/* PayPal Collections */}
         <div className="group rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-50/50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-sky-800">PayPal (USD)</span>
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-sky-800">PayPal (Global)</span>
             <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-sky-100 text-sky-700">
               <Globe className="h-5 w-5" />
             </span>
           </div>
           <p className="mt-3 font-display text-2xl font-extrabold text-sky-950">
-            {formatMoney(gatewayStats.paypal.usdCollectedMinor, 'USD')}
+            {formatByCurrency(gatewayStats.paypal.byCurrency, 'USD')}
           </p>
           <div className="mt-2 flex items-center justify-between text-[11px] font-bold text-sky-800">
             <span>{gatewayStats.paypal.success} Successful</span>
@@ -389,9 +403,7 @@ export default function Dashboard() {
             </span>
           </div>
           <p className="mt-3 font-display text-2xl font-extrabold text-amber-950">
-            {gatewayStats.manual.usdCollectedMinor > 0
-              ? formatMoney(gatewayStats.manual.usdCollectedMinor, 'USD')
-              : formatMoney(gatewayStats.manual.inrCollectedMinor, 'INR')}
+            {formatByCurrency(gatewayStats.manual.byCurrency, 'INR')}
           </p>
           <div className="mt-2 flex items-center justify-between text-[11px] font-bold text-amber-800">
             <span>{gatewayStats.manual.success} Settled</span>
@@ -508,7 +520,7 @@ export default function Dashboard() {
                 <div className="flex items-baseline justify-between">
                   <span className="text-[11px] font-bold text-navy-500">Collected</span>
                   <span className="text-xs font-extrabold text-emerald-700">
-                    {formatMoney(gatewayStats.cashfree.inrCollectedMinor, 'INR')}
+                    {formatByCurrency(gatewayStats.cashfree.byCurrency, 'INR')}
                   </span>
                 </div>
                 <div className="mt-1 flex items-baseline justify-between text-[11px]">
@@ -532,13 +544,13 @@ export default function Dashboard() {
                 </span>
               </div>
               <h3 className="mt-3 text-sm font-extrabold text-navy-800">PayPal</h3>
-              <p className="text-[11px] font-semibold text-navy-400 truncate">USD & Intl Cards</p>
+              <p className="text-[11px] font-semibold text-navy-400 truncate">Multi-Currency &amp; Intl Cards</p>
 
               <div className="mt-3 border-t border-navy-100 pt-3">
                 <div className="flex items-baseline justify-between">
                   <span className="text-[11px] font-bold text-navy-500">Collected</span>
                   <span className="text-xs font-extrabold text-sky-700">
-                    {formatMoney(gatewayStats.paypal.usdCollectedMinor, 'USD')}
+                    {formatByCurrency(gatewayStats.paypal.byCurrency, 'USD')}
                   </span>
                 </div>
                 <div className="mt-1 flex items-baseline justify-between text-[11px]">
@@ -568,9 +580,7 @@ export default function Dashboard() {
                 <div className="flex items-baseline justify-between">
                   <span className="text-[11px] font-bold text-navy-500">Collected</span>
                   <span className="text-xs font-extrabold text-amber-700">
-                    {gatewayStats.manual.usdCollectedMinor > 0
-                      ? formatMoney(gatewayStats.manual.usdCollectedMinor, 'USD')
-                      : formatMoney(gatewayStats.manual.inrCollectedMinor, 'INR')}
+                    {formatByCurrency(gatewayStats.manual.byCurrency, 'INR')}
                   </span>
                 </div>
                 <div className="mt-1 flex items-baseline justify-between text-[11px]">

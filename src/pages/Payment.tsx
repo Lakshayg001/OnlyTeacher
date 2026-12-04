@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import Logo from '@/components/layout/Logo';
 import { Button } from '@/components/ui/Primitives';
+import { getCurrencyMeta } from '@/data/currencies';
 import { cn } from '@/lib/utils';
 
 interface StudentInfo {
@@ -180,10 +181,22 @@ export default function Payment() {
         const d: PaymentDetails = json.data;
         setDetails(d);
 
+        const gateways = Array.isArray(d.availableGateways) ? d.availableGateways : null;
+        const curr = (d.currency || 'INR').toUpperCase();
+        const hasPaypal = gateways
+          ? gateways.some((g) => g.name?.toUpperCase() === 'PAYPAL')
+          : curr !== 'INR';
+        const hasCashfree = gateways
+          ? gateways.some((g) => g.name?.toUpperCase() === 'CASHFREE')
+          : curr === 'INR';
+
         // Pre-select gateway & channel
-        if (d.gateway === 'PAYPAL' || d.currency === 'USD') {
+        if (d.gateway === 'PAYPAL' || (curr !== 'INR' && hasPaypal)) {
           setSelectedGateway('PAYPAL');
           setSelectedChannel('PAYPAL');
+        } else if (curr !== 'INR' && hasCashfree) {
+          setSelectedGateway('CASHFREE');
+          setSelectedChannel('CARD');
         } else {
           setSelectedGateway('CASHFREE');
           setSelectedChannel('UPI');
@@ -772,15 +785,21 @@ export default function Payment() {
   // --------------------------------------------------------------------------
   // Pending / Initiated Checkout Screen
   // --------------------------------------------------------------------------
-  const availableGateways = details.availableGateways && details.availableGateways.length > 0
-    ? details.availableGateways
-    : [
-        { name: 'CASHFREE', currency: details.currency || 'INR' },
-        { name: 'PAYPAL', currency: 'USD' },
-      ];
+  const orderCurrency = (details.currency || 'INR').toUpperCase();
+  const currencyMeta = getCurrencyMeta(orderCurrency);
+  const currencyBadge = currencyMeta ? `${currencyMeta.code} (${currencyMeta.symbol})` : orderCurrency;
 
+  const hasExplicitGateways = Array.isArray(details.availableGateways);
+  const availableGateways = hasExplicitGateways
+    ? details.availableGateways!
+    : orderCurrency === 'INR'
+    ? [{ name: 'CASHFREE', currency: 'INR' }]
+    : [{ name: 'PAYPAL', currency: orderCurrency }];
+
+  const supportsPaypal = availableGateways.some((g) => g.name?.toUpperCase() === 'PAYPAL');
+  const supportsCashfree = availableGateways.some((g) => g.name?.toUpperCase() === 'CASHFREE');
   const isInitiatedWithOther = details.status === 'INITIATED' && details.gateway;
-  const isUsdOrder = (details.currency || '').toUpperCase() === 'USD' || details.gateway === 'PAYPAL';
+  const isInrOrder = orderCurrency === 'INR' && details.gateway !== 'PAYPAL';
 
   return (
     <div className="min-h-screen bg-navy-50/40 py-8 sm:py-12 px-4 sm:px-6">
@@ -911,44 +930,109 @@ export default function Payment() {
               </div>
 
               <div className="space-y-3">
-                {isUsdOrder ? (
-                  /* PayPal & International Cards ONLY for USD orders */
-                  <label
-                    onClick={() => handleSelectChannel('PAYPAL')}
-                    className="flex items-center gap-4 rounded-2xl border border-amber-500 bg-amber-50/40 ring-2 ring-amber-400/20 p-4 cursor-pointer transition-all duration-200 shadow-sm"
-                  >
-                    <input
-                      type="radio"
-                      name="paymentChannel"
-                      value="PAYPAL"
-                      checked={true}
-                      readOnly
-                      className="h-4 w-4 text-amber-500 focus:ring-amber-400 border-navy-300"
-                    />
+                {availableGateways.length === 0 ? (
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs font-semibold text-amber-900 space-y-1.5">
+                    <p className="font-extrabold">
+                      Online checkout for {currencyBadge} requires international wire settlement.
+                    </p>
+                    <p>
+                      Please reach out to{' '}
+                      <a href="mailto:support@theonlyteacher.com" className="underline font-extrabold">
+                        support@theonlyteacher.com
+                      </a>{' '}
+                      for direct Skydo / SWIFT bank transfer details.
+                    </p>
+                  </div>
+                ) : !isInrOrder ? (
+                  <>
+                    {supportsPaypal && (
+                      <label
+                        onClick={() => handleSelectChannel('PAYPAL')}
+                        className={cn(
+                          'flex items-center gap-4 rounded-2xl border p-4 cursor-pointer transition-all duration-200',
+                          selectedChannel === 'PAYPAL'
+                            ? 'border-amber-500 bg-amber-50/40 ring-2 ring-amber-400/20 shadow-sm'
+                            : 'border-navy-100 bg-white hover:border-navy-200 hover:bg-navy-50/30',
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="paymentChannel"
+                          value="PAYPAL"
+                          checked={selectedChannel === 'PAYPAL'}
+                          onChange={() => handleSelectChannel('PAYPAL')}
+                          className="h-4 w-4 text-amber-500 focus:ring-amber-400 border-navy-300"
+                        />
 
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-extrabold text-navy-800">
-                            PayPal &amp; International Cards
-                          </span>
-                          <span className="rounded-full bg-indigo-100 text-indigo-800 px-2 py-0.5 text-[10px] font-extrabold uppercase">
-                            Global Checkout
-                          </span>
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-extrabold text-navy-800">
+                                PayPal &amp; International Cards
+                              </span>
+                              <span className="rounded-full bg-indigo-100 text-indigo-800 px-2 py-0.5 text-[10px] font-extrabold uppercase">
+                                Global Checkout
+                              </span>
+                            </div>
+                            <span className="rounded-full bg-navy-100 px-2 py-0.5 text-[10px] font-extrabold uppercase text-navy-600">
+                              {currencyBadge}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-xs font-semibold text-navy-500">
+                            Pay securely using PayPal Balance or any International Debit / Credit Card.
+                          </p>
                         </div>
-                        <span className="rounded-full bg-navy-100 px-2 py-0.5 text-[10px] font-extrabold uppercase text-navy-600">
-                          USD ($)
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-xs font-semibold text-navy-500">
-                        Pay securely using PayPal Balance or any International Debit / Credit Card.
-                      </p>
-                    </div>
 
-                    <div className="shrink-0 flex items-center gap-1.5 text-navy-400">
-                      <Globe className="w-5 h-5 text-indigo-600" />
-                    </div>
-                  </label>
+                        <div className="shrink-0 flex items-center gap-1.5 text-navy-400">
+                          <Globe className="w-5 h-5 text-indigo-600" />
+                        </div>
+                      </label>
+                    )}
+
+                    {supportsCashfree && (
+                      <label
+                        onClick={() => handleSelectChannel('CARD')}
+                        className={cn(
+                          'flex items-center gap-4 rounded-2xl border p-4 cursor-pointer transition-all duration-200',
+                          selectedChannel === 'CARD'
+                            ? 'border-amber-500 bg-amber-50/40 ring-2 ring-amber-400/20 shadow-sm'
+                            : 'border-navy-100 bg-white hover:border-navy-200 hover:bg-navy-50/30',
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="paymentChannel"
+                          value="CARD"
+                          checked={selectedChannel === 'CARD'}
+                          onChange={() => handleSelectChannel('CARD')}
+                          className="h-4 w-4 text-amber-500 focus:ring-amber-400 border-navy-300"
+                        />
+
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-extrabold text-navy-800">
+                                Credit &amp; Debit Cards (Cashfree Global)
+                              </span>
+                              <span className="rounded-full bg-navy-100 text-navy-700 px-2 py-0.5 text-[10px] font-extrabold uppercase">
+                                International Cards
+                              </span>
+                            </div>
+                            <span className="rounded-full bg-navy-100 px-2 py-0.5 text-[10px] font-extrabold uppercase text-navy-600">
+                              {currencyBadge}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-xs font-semibold text-navy-400">
+                            Visa, MasterCard, Amex with 3D Secure authentication.
+                          </p>
+                        </div>
+
+                        <div className="shrink-0 flex items-center gap-1.5 text-navy-400">
+                          <CreditCard className="w-5 h-5 text-navy-700" />
+                        </div>
+                      </label>
+                    )}
+                  </>
                 ) : (
                   /* Cashfree channels ONLY for INR orders */
                   <>
@@ -1088,7 +1172,7 @@ export default function Payment() {
               <div className="pt-2">
                 <Button
                   onClick={handleInitiatePayment}
-                  disabled={isProcessing}
+                  disabled={isProcessing || availableGateways.length === 0}
                   size="lg"
                   className="w-full justify-center bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-base shadow-clay-amber"
                   icon={

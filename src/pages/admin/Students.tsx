@@ -20,6 +20,7 @@ import {
 import ClayIcon from '@/components/clay/ClayIcon';
 import { Button } from '@/components/ui/Primitives';
 import { Panel, StatusPill, Table } from './AdminKit';
+import CreatePlanForm from './CreatePlanForm';
 import { formatMoney } from '@/pages/Payment';
 import { cn } from '@/lib/utils';
 
@@ -42,6 +43,7 @@ export default function Students() {
   const [plansLoading, setPlansLoading] = useState(false);
   const [selectedPlanId, setSelectedPlanId] = useState('');
   const [showPlanAssignSection, setShowPlanAssignSection] = useState(false);
+  const [showCreatePlanForm, setShowCreatePlanForm] = useState(false);
   const [generatedLink, setGeneratedLink] = useState<any | null>(null);
   const [linkLoading, setLinkLoading] = useState(false);
   const [linkError, setLinkError] = useState<string | null>(null);
@@ -187,7 +189,11 @@ export default function Students() {
       let json = await res.json().catch(() => null);
 
       if (res.status === 409) {
-        return await handleRefreshPaymentLink(studentId);
+        const msg = (json?.message || '').toLowerCase();
+        if (msg.includes('already') || (!msg.includes('gateway') && !msg.includes('currency') && existingAssignments.length > 0)) {
+          return await handleRefreshPaymentLink(studentId);
+        }
+        throw new Error(json?.message || 'Cannot assign this plan (409 Conflict).');
       }
 
       if (!res.ok || !json?.success) {
@@ -278,6 +284,7 @@ export default function Students() {
     setSelectedStudent(null);
     setExistingAssignments([]);
     setShowPlanAssignSection(false);
+    setShowCreatePlanForm(false);
     setGeneratedLink(null);
     setLinkError(null);
     setCopiedLink(false);
@@ -631,18 +638,37 @@ export default function Students() {
                   {/* Assign Plan Form */}
                   {showPlanAssignSection && !generatedLink && (
                     <div className="space-y-3 pt-2">
-                      <label className="block text-xs font-bold text-navy-700">
-                        Select Academic Plan to Assign:
-                      </label>
                       {plansLoading ? (
                         <div className="flex items-center gap-2 text-xs font-semibold text-navy-400 py-2">
                           <RefreshCw className="w-4 h-4 animate-spin text-amber-500" />
                           Loading available plans…
                         </div>
-                      ) : plans.length === 0 ? (
-                        <div className="text-xs text-navy-500">No active plans found on server.</div>
+                      ) : plans.length === 0 || showCreatePlanForm ? (
+                        <CreatePlanForm
+                          plansCount={plans.length}
+                          studentNationality={selectedStudent?.nationality}
+                          onSuccess={async (planId) => {
+                            await fetchPlans();
+                            if (planId) setSelectedPlanId(planId);
+                            setShowCreatePlanForm(false);
+                          }}
+                          onCancel={() => setShowCreatePlanForm(false)}
+                        />
                       ) : (
                         <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <label className="block text-xs font-bold text-navy-700">
+                              Select Academic Plan to Assign:
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => setShowCreatePlanForm(true)}
+                              className="text-xs font-bold text-amber-600 hover:text-amber-800 underline"
+                            >
+                              + Create New Plan
+                            </button>
+                          </div>
+
                           <select
                             value={selectedPlanId}
                             onChange={(e) => setSelectedPlanId(e.target.value)}

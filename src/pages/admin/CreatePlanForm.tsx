@@ -75,7 +75,14 @@ export default function CreatePlanForm({
       .then((json) => {
         if (json?.success && Array.isArray(json.data)) {
           const currencies = json.data
-            .map((g: any) => (g.currency || '').toUpperCase())
+            .flatMap((g: any) =>
+              Array.isArray(g.currencies) && g.currencies.length > 0
+                ? g.currencies
+                : g.currency
+                ? [g.currency]
+                : []
+            )
+            .map((c: string) => c.toUpperCase())
             .filter(Boolean);
           setSupportedGatewayCurrencies(Array.from(new Set(currencies)));
         }
@@ -293,10 +300,9 @@ export default function CreatePlanForm({
 
         {showGatewayNotice && (
           <div className="col-span-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-[11px] font-semibold text-amber-900">
-            Note: Server gateways currently report support for{' '}
-            <strong>{supportedGatewayCurrencies.join(', ')}</strong>. Creating a plan in{' '}
-            <strong>{selectedMeta?.code || form.currency}</strong> works, and generating an active online checkout link requires your backend gateway to enable{' '}
-            <strong>{form.currency}</strong>.
+            Note: Active backend gateways (Cashfree/PayPal) do not yet support online checkout for{' '}
+            <strong>{selectedMeta?.code || form.currency}</strong>. Creating a plan works, but generating a payment link requires{' '}
+            <strong>INR</strong>, <strong>USD</strong>, <strong>GBP</strong>, <strong>AUD</strong>, <strong>CAD</strong>, <strong>SGD</strong>, <strong>NZD</strong>, <strong>EUR</strong>, <strong>CHF</strong>, <strong>JPY</strong>, or another PayPal-supported currency (for UAE/Gulf/MYR/BRL, consider USD/GBP).
           </div>
         )}
 

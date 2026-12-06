@@ -28,13 +28,18 @@ export const SUPPORTED_CURRENCIES: CurrencyOption[] = [
   { code: 'BHD', symbol: 'BHD', name: 'Bahraini Dinar', country: 'Bahrain', flag: '🇧🇭', group: 'site' },
   { code: 'CHF', symbol: 'CHF', name: 'Swiss Franc', country: 'Switzerland', flag: '🇨🇭', group: 'site' },
 
-  // Other Major Global Currencies
+  // Other Major Global Currencies (including all remaining PayPal-supported currencies)
   { code: 'EUR', symbol: '€', name: 'Euro', country: 'Europe', flag: '🇪🇺', group: 'global' },
   { code: 'HKD', symbol: 'HK$', name: 'Hong Kong Dollar', country: 'Hong Kong', flag: '🇭🇰', group: 'global' },
   { code: 'SEK', symbol: 'kr', name: 'Swedish Krona', country: 'Sweden', flag: '🇸🇪', group: 'global' },
   { code: 'NOK', symbol: 'kr', name: 'Norwegian Krone', country: 'Norway', flag: '🇳🇴', group: 'global' },
   { code: 'DKK', symbol: 'kr', name: 'Danish Krone', country: 'Denmark', flag: '🇩🇰', group: 'global' },
   { code: 'PLN', symbol: 'zł', name: 'Polish Zloty', country: 'Poland', flag: '🇵🇱', group: 'global' },
+  { code: 'CZK', symbol: 'Kč', name: 'Czech Koruna', country: 'Czechia', flag: '🇨🇿', group: 'global' },
+  { code: 'HUF', symbol: 'Ft', name: 'Hungarian Forint', country: 'Hungary', flag: '🇭🇺', group: 'global' },
+  { code: 'ILS', symbol: '₪', name: 'Israeli New Shekel', country: 'Israel', flag: '🇮🇱', group: 'global' },
+  { code: 'PHP', symbol: '₱', name: 'Philippine Peso', country: 'Philippines', flag: '🇵🇭', group: 'global' },
+  { code: 'TWD', symbol: 'NT$', name: 'New Taiwan Dollar', country: 'Taiwan', flag: '🇹🇼', group: 'global' },
   { code: 'ZAR', symbol: 'R', name: 'South African Rand', country: 'South Africa', flag: '🇿🇦', group: 'global' },
   { code: 'THB', symbol: '฿', name: 'Thai Baht', country: 'Thailand', flag: '🇹🇭', group: 'global' },
 ];
